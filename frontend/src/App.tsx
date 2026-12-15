@@ -1,6 +1,6 @@
 import { RouterProvider } from "react-router"
 import { router } from "./routes"
-import AppProvider from "./app/providers/AppProvider"
+import AppProvider from "./providers/AppProvider"
 
 const App = () => {
   return (

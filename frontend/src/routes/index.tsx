@@ -5,7 +5,7 @@ import {
 } from "react-router";
 import LoginPage from "../features/auth/pages/LoginPage";
 import DashboardLayout from "../layouts/DashboardLayout";
-import DashboardPage from "../features/dashboard/pages/DashboardPage";
+import DashboardPage from "../pages/DashboardPage";
 
 export const router = createBrowserRouter([
   {

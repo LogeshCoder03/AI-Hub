@@ -1,6 +1,6 @@
-
 import { Provider } from "react-redux";
-import { store } from "../store";
+import ThemeProvider from "./ThemeProvider";
+import { store } from "../services";
 
 interface AppProviderProps {
   children: React.ReactNode;
@@ -8,9 +8,9 @@ interface AppProviderProps {
 
 function AppProvider({ children }: AppProviderProps) {
   return (
-    <Provider store={store}>
-      {children}
-    </Provider>
+    <ThemeProvider>
+      <Provider store={store}>{children}</Provider>
+    </ThemeProvider>
   );
 }
 

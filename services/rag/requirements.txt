@@ -1,0 +1,9 @@
+pdfplumber
+pymupdf 
+numpy
+pandas
+joblib
+chromadb
+rank_bm25
+sentence_transformers
+fastapi[standard]
