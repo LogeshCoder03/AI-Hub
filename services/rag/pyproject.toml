@@ -1,0 +1,30 @@
+[project]
+name = "rag"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "LogeshCoder03", email = "mlogeshwaran1023@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi[standard]>=0.168.1",
+    "joblib>=1.6.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pdfplumber>=0.11.11",
+    "pymupdf>=2.2",
+    "rank-bm25>=0.2.2",
+    "sentence-transformers>=6.3.0",
+]
+
+[project.scripts]
+rag = "rag:main"
+
+[build-system]
+requires = ["uv_build>=0.12.13,<0.13.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
