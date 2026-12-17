@@ -1,5 +1,5 @@
 from rag.ai.processors.chunk_text import chunk_text
-from rag.ai.processors.load_pdf import extract_pdf_pages
+from services.rag.ai.processors.extract_pages import extract_pdf_pages
 from typing import Any
 import pdfplumber
 

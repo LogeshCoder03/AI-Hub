@@ -1,5 +1,3 @@
-import pdfplumber
-
 from pdfplumber.pdf import PDF
 from typing import Any
 from rag.ai.utils.text_utils import (
