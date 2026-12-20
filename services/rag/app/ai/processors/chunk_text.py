@@ -1,4 +1,4 @@
-from rag.ai.utils.chunks import split_into_paragaraph,split_into_sentences
+from ai.utils.chunks import split_into_paragaraph,split_into_sentences
 
 def chunk_text(text,target_size=600,overlap_size=100):
     paragraphs=split_into_paragaraph(text)

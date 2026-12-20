@@ -3,11 +3,11 @@ from typing import Any
 import numpy as np
 
 class EmbeddingManager:
-    def __init__(self, model_name: str = "all-MiniLM-L6-v2"):
+    def __init__(self, model_name: str):
         self.model = SentenceTransformer(model_name)
 
     def embed_chunks(self, chunks: dict[str, Any])->dict[str,Any]:
-        texts = [chunk["texts"] for chunk in chunks]
+        texts = [chunk["text"] for chunk in chunks]
         embeddings=self.model.encode(
             texts, batch_size=32, normalize_embeddings=True, show_progress_bar=False
         )

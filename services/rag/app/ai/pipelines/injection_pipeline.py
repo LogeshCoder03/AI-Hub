@@ -1,5 +1,5 @@
-from rag.ai.processors.chunk_text import chunk_text
-from services.rag.ai.processors.extract_pages import extract_pdf_pages
+from ai.processors.chunk_text import chunk_text
+from ai.processors.extract_pages import extract_pdf_pages
 from typing import Any
 import pdfplumber
 
@@ -9,12 +9,12 @@ class InjectionPipeline:
         pass
 
     @staticmethod
-    def validate_filepath(self, file_path: str) -> bool:
+    def validate_filepath(file_path: str) -> bool:
         return False
 
     def load_files(self, file_path: str) -> dict[str, Any]:
-        if not self.validate_filepath(file_path):
-            raise
+        # if not self.validate_filepath(file_path):
+        #     raise
         source_filename = file_path.split("/")[-1]
 
         with pdfplumber.open(file_path) as pdf:
@@ -41,8 +41,3 @@ class InjectionPipeline:
                     }
                 )
         return chunks
-
-if __name__=="__main__":
-    pipe=InjectionPipeline()
-    records=pipe.load_files("L:/AI-Hub/services/rag/data/The_Complete_World_of_AI.pdf")
-    print("RE",records)

@@ -2,11 +2,11 @@ from chromadb import PersistentClient, Collection
 from typing import Any
 
 class VectorStore:
-    def __init__(self, persistent_dir: str = "./chroma"):
+    def __init__(self, persistent_dir):
         self.persistent_dir = persistent_dir
         self.client = PersistentClient(persistent_dir)
 
-    def create_collection(self, collection_name: str = "document_qa") -> Collection:
+    def get_or_create_collection(self, collection_name) -> Collection:
         collection = self.client.get_or_create_collection(
             collection_name, metadata={"hnsw:space": "cosine"}
         )

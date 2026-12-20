@@ -1,6 +1,6 @@
 from pdfplumber.pdf import PDF
 from typing import Any
-from rag.ai.utils.text_utils import (
+from ai.utils.text_utils import (
     detect_repeated_lines,
     clean_page_text,
     remove_repeated_lines,
@@ -25,7 +25,7 @@ def extract_pdf_pages(pdf: PDF, source_file: str) -> dict[str, Any]:
                 {
                     "text": raw_text,
                     "page": page_number,
-                    "source_file": source_file,
+                    "source": source_file,
                     "empty": True,
                 }
             )
@@ -37,7 +37,7 @@ def extract_pdf_pages(pdf: PDF, source_file: str) -> dict[str, Any]:
             {
                 "text": cleaned_text,
                 "page": page_number,
-                "source_file": source_file,
+                "source": source_file,
                 "empty": False,
             }
         )
