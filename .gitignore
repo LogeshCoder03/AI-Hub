@@ -26,5 +26,4 @@ Thumbs.db
 # Coverage
 coverage/
 data/
-
-uploads
+rag_chroma_database/

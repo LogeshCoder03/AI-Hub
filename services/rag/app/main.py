@@ -28,7 +28,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_headers=settings.ALLOWED_HEADERS,
-    allow_methods=["*"],
+    allow_methods=settings.ALLOWED_HEADERS,
 )
 
 app.include_router(api_router, prefix="/api/v1")
