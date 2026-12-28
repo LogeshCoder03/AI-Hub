@@ -2,20 +2,15 @@ from ai.processors.chunk_text import chunk_text
 from ai.processors.extract_pages import extract_pdf_pages
 from typing import Any
 import pdfplumber
+from pathlib import Path
 
 
 class InjectionPipeline:
     def __init__(self):
         pass
 
-    @staticmethod
-    def validate_filepath(file_path: str) -> bool:
-        return False
-
-    def load_files(self, file_path: str) -> dict[str, Any]:
-        # if not self.validate_filepath(file_path):
-        #     raise
-        source_filename = file_path.split("/")[-1]
+    def load_files(self, file_path: Path) -> dict[str, Any]:
+        source_filename = file_path.name
 
         with pdfplumber.open(file_path) as pdf:
             page_records = extract_pdf_pages(pdf, source_filename)

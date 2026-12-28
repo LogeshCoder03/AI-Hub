@@ -15,7 +15,7 @@ router=APIRouter(
 @router.post("/ask",response_model=AnswerResponse)
 def ask_question(request:Request,data:QuestionRequest):
     try:
-        collection=request.app.state.vector_store.get_or_create_collection(collection_name="default")
+        collection=request.app.state.vector_store.get_or_create_collection(collection_name="chroma")
         retriver=Retriver(
             vector_store=request.app.state.vector_store,
             embedding_manager=request.app.state.embedding_manager
@@ -32,3 +32,4 @@ def ask_question(request:Request,data:QuestionRequest):
             status_code=500,
             detail="Failed to generate answer"
         ) from exc
+

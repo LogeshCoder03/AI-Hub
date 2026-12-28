@@ -13,7 +13,6 @@ class EmbeddingManager:
         )
         for chunk,embedding in zip(chunks,embeddings):
             chunk["embedding"]=embedding.tolist()
-
         return chunks
 
     def embed_query(self,query:str)->list[float]:

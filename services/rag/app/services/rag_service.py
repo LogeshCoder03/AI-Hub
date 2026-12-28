@@ -35,6 +35,3 @@ class RagService:
             relevent_results,
             model=settings.LLM_MODEL,
         )
-
-    def upload_files(self,embedding_manager:EmbeddingManager,vector_store:VectorStore):
-        pass

@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings
 from pydantic import field_validator
 from typing import List
+from pathlib import Path
 
 class Settings(BaseSettings):
     SECRET_KEY: str
@@ -12,6 +13,13 @@ class Settings(BaseSettings):
     EMBEDDING_MODEL:str
     RERANKER_MODEL:str
     PERSISTENT_DIRECTORY:str
+    UPLOAD_DIRNAME:str=""
+    LLM_MODEL:str
+    BASE_DIR:Path=Path(__file__).resolve().parent.parent.parent
+
+    @property
+    def UPLOAD_DIR(self)->Path:
+        return self.BASE_DIR/self.UPLOAD_DIRNAME
 
     @field_validator("ALLOWED_ORIGINS")
     def allowed_hosts_validator(cls, v):
