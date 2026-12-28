@@ -10,7 +10,9 @@ requires-python = ">=3.14"
 dependencies = [
     "cryptography>=51.0.1",
     "fastapi[standard]>=0.169.1",
+    "passlib>=1.9.6",
     "pyjwt>=2.15.1",
+    "pymysql>=1.2.4",
     "sqlalchemy>=2.1.10",
 ]
 

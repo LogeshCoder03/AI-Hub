@@ -12,9 +12,9 @@ def create_token(
     token_type: Literal["access", "refresh"],
     expires_delta: int,
 ) -> str:
-    now = datetime.now(tz=timezone.utc())
+    now = datetime.now(tz=timezone.utc)
     payload = {
-        "sub": user_id,
+        "sub": str(user_id),
         "jti": str(uuid.uuid4()),
         "sid": session_id,
         "iat": now,
@@ -67,9 +67,10 @@ def verify_token(
                 ],
             },
             issuer=settings.JWT_ISSUER,
+            audience=settings.JWT_AUDIENCE
         )
         if payload["type"] != expected_type:
             return None
         return payload
-    except InvalidTokenError:
+    except InvalidTokenError as e:
         return None

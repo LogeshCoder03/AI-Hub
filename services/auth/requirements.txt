@@ -2,3 +2,5 @@ fastapi[standard]
 PyJWT 
 cryptography
 sqlalchemy
+passlib 
+pymysql

@@ -48,3 +48,15 @@ def clear_auth_cookies(response: Response):
         httponly=False,
         samesite=settings.COOKIE_SAME_SITE,
     )
+
+
+def set_csrf_cookie(response: Response, csrf_token: str):
+    response.set_cookie(
+        key=settings.CSRF_TOKEN_COOKIE,
+        value=csrf_token,
+        max_age=settings.CSRF_TOKEN_MAX_AGE,
+        httponly=False,
+        secure=settings.COOKIE_SECURE,
+        samesite=settings.COOKIE_SAME_SITE,
+        path="/",
+    )

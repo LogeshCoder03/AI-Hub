@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str
     JWT_ISSUER: str
     JWT_AUDIENCE: str
-    DATABASE_URI:str
+    DATABASE_URI: str
 
     ACCESS_TOKEN_EXPIRE_MINUTES: int
     REFRESH_TOKEN_EXPIRE_DAYS: int
@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = ""
     ALLOWED_HEADERS: str = ""
     ALLOW_CREDENTIALS: bool = False
+
+    CSRF_SECRET_KEY: str
+
+    CSRF_TOKEN_COOKIE: str
+    CSRF_HEADER_NAME: str
+
+    CSRF_TOKEN_MAX_AGE: int
 
     @field_validator("ALLOWED_ORIGINS")
     def allowed_hosts_validator(cls, v):
