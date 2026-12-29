@@ -5,6 +5,7 @@ from core.config import settings
 import uvicorn
 from routes import auth
 from models.user import User
+from models.session import AuthSession
 
 create_tables()
 

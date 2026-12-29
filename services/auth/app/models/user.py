@@ -1,5 +1,5 @@
 from database.db import Base
-from sqlalchemy import Column,Integer,String,Boolean
+from sqlalchemy import Column,Integer,String,Boolean,DateTime
 
 class User(Base):
     __tablename__="user"
@@ -10,3 +10,8 @@ class User(Base):
     is_active = Column(Boolean,default=False)
     is_admin = Column(Boolean,default=False)
     is_superuser = Column(Boolean,default=False)
+    failed_login_attempts=Column(Integer,default=0,nullable=False)
+    locked_until=Column(
+        DateTime,
+        nullable=True
+    )

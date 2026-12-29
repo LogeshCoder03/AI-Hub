@@ -3,10 +3,12 @@ from database.db import get_db
 from sqlalchemy.orm import Session
 from utils.token import verify_token
 from core.config import settings
-from services.user import get_user_by_id
+from repository.user import get_user_by_id
 from models.user import User
 import hmac
 from utils.csrf import verify_csrf_token
+from datetime import datetime,timezone
+from models.session import AuthSession
 
 async def get_current_user(
     request: Request,
@@ -29,14 +31,32 @@ async def get_current_user(
         )
 
     user_id = payload.get("sub")
+    session_id = payload.get("sid")
 
-    if not user_id:
+    if not user_id or not session_id:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid access token",
         )
 
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    auth_session=(
+        db.query(
+            AuthSession
+        ).filter(
+            AuthSession.id == session_id,
+            AuthSession.user_id == user_id,
+            AuthSession.revoked_at.is_(None),
+            AuthSession.expires_at > now,
+        ).first()
+    )
+
+    if not auth_session:
+        raise HTTPException(401, "Session expired or revoked")
+
     user = get_user_by_id(db, user_id)
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -48,6 +68,8 @@ async def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Account is inactive",
         )
+
+    request.state.session_id=session_id
     
     return user
 

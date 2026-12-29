@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     REFRESH_TOKEN_COOKIE: str
     CSRF_TOKEN_COOKIE: str
 
+    SESSION_MAX_LIFETIME_DAYS: int
+
     COOKIE_SECURE: bool
     COOKIE_HTTP_ONLY: bool
     COOKIE_SAME_SITE: str
@@ -30,7 +32,7 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: str = ""
     ALLOWED_HEADERS: str = ""
     ALLOW_CREDENTIALS: bool = False
-
+    MAX_SESSION_RETENSION_HOURS:int
     CSRF_SECRET_KEY: str
 
     CSRF_TOKEN_COOKIE: str

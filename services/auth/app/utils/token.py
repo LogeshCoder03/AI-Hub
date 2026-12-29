@@ -12,7 +12,7 @@ def create_token(
     token_type: Literal["access", "refresh"],
     expires_delta: int,
 ) -> str:
-    now = datetime.now(tz=timezone.utc)
+    now = datetime.now(tz=timezone.utc).replace(tzinfo=None)
     payload = {
         "sub": str(user_id),
         "jti": str(uuid.uuid4()),
@@ -37,13 +37,21 @@ def create_access_token(user_id: int, session_id: str) -> str:
     return token
 
 
-def create_refresh_token(user_id: int, session_id: str) -> str:
+def create_refresh_token(
+    user_id: int,
+    session_id: str,
+    expires_delta: timedelta | None = None,
+) -> str:
     return create_token(
         user_id,
         session_id,
         "refresh",
-        timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS),
-    )
+        expires_delta=(
+            expires_delta
+            or timedelta(
+                days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+            )
+        ),    )
 
 
 def verify_token(
@@ -67,7 +75,7 @@ def verify_token(
                 ],
             },
             issuer=settings.JWT_ISSUER,
-            audience=settings.JWT_AUDIENCE
+            audience=settings.JWT_AUDIENCE,
         )
         if payload["type"] != expected_type:
             return None
