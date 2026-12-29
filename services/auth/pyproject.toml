@@ -9,10 +9,13 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "cryptography>=51.0.1",
+    "fastapi-mail>=1.6.9",
     "fastapi[standard]>=0.169.1",
     "passlib>=1.9.6",
     "pyjwt>=2.15.1",
     "pymysql>=1.2.4",
+    "redis>=8.2.1",
+    "slowapi>=0.1.10",
     "sqlalchemy>=2.1.10",
 ]
 

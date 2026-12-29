@@ -9,3 +9,4 @@ class UserRegisterRequest(BaseModel):
 class UserLoginRequest(BaseModel):
     username:str
     password:str
+    

@@ -25,7 +25,7 @@ def refresh_session(db: Session, refresh_token: str):
 
     if not payload:
         raise HTTPException(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired refresh token",
         )
 
@@ -43,13 +43,13 @@ def refresh_session(db: Session, refresh_token: str):
 
         if not session:
             raise HTTPException(
-                status_code=401,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Session not found",
             )
 
         if session.revoked_at is not None:
             raise HTTPException(
-                status_code=401,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Session revoked",
             )
 
@@ -57,7 +57,7 @@ def refresh_session(db: Session, refresh_token: str):
             session.expires_at = now
             db.commit()
             raise HTTPException(
-                status_code=401,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Session expired",
             )
 
@@ -74,7 +74,7 @@ def refresh_session(db: Session, refresh_token: str):
             db.commit()
 
             raise HTTPException(
-                status_code=401,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Refresh token reuse detected",
             )
 

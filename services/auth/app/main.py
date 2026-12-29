@@ -6,6 +6,10 @@ import uvicorn
 from routes import auth
 from models.user import User
 from models.session import AuthSession
+from core.rate_limiter import limiter
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
+from slowapi import _rate_limit_exceeded_handler
 
 create_tables()
 
@@ -17,6 +21,13 @@ app.add_middleware(
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_headers=settings.ALLOWED_HEADERS,
     allow_methods=settings.ALLOWED_HEADERS,
+)
+
+app.state.limiter=limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
 )
 
 
