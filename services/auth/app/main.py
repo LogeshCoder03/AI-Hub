@@ -3,7 +3,7 @@ from database.db import create_tables
 from fastapi.middleware.cors import CORSMiddleware
 from core.config import settings
 import uvicorn
-from routes import auth
+from routes import route
 from models.user import User
 from models.session import AuthSession
 from core.rate_limiter import limiter
@@ -32,7 +32,7 @@ app.add_exception_handler(
 
 
 app.include_router(
-    auth.router
+    route.router
 )
 
 if __name__ == "__main__":

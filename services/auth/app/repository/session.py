@@ -28,6 +28,7 @@ def revoke_user_session(db: Session, user_id: str, session_id):
     )
     if not session:
         return False
+    
     session.revoked_at=datetime.now(timezone.utc).replace(tzinfo=None)
     db.commit()
 

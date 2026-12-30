@@ -13,7 +13,7 @@ def reset_failed_logins(db: Session, user: User):
 
 def is_account_locked(user:User)->bool:
     if not user.locked_until:
-        False
+        return False
 
     now=datetime.now(timezone.utc).replace(tzinfo=None)
 

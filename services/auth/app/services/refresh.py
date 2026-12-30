@@ -26,7 +26,7 @@ def refresh_session(db: Session, refresh_token: str):
     if not payload:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid or expired refresh token",
+            detail="Your authentication is no longer valid. Please log in again to continue.",
         )
 
     session_id = payload["sid"]
@@ -44,13 +44,13 @@ def refresh_session(db: Session, refresh_token: str):
         if not session:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Session not found",
+                detail="Your session could not be found. Please log in again to continue.",
             )
 
         if session.revoked_at is not None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Session revoked",
+                detail="Your session is no longer active. Please log in again to continue.",
             )
 
         if session.expires_at <= now:
@@ -58,7 +58,7 @@ def refresh_session(db: Session, refresh_token: str):
             db.commit()
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Session expired",
+                detail="Your session has expired. Please log in again to continue.",
             )
 
         incoming_hash = hash_refresh_token(refresh_token)
@@ -75,7 +75,7 @@ def refresh_session(db: Session, refresh_token: str):
 
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Refresh token reuse detected",
+                detail="Your authentication is no longer valid. Please log in again to continue.",
             )
 
         remaining_lifetime = session.expires_at - now

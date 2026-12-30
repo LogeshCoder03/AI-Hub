@@ -1,21 +1,52 @@
-from fastapi_mail import FastMail,MessageSchema,MessageType
+from fastapi_mail import FastMail, MessageSchema, MessageType
 from pydantic import EmailStr
 
 from core.config import settings
+
+async def send_verification_email(
+    recipient: str,
+    raw_token: str,
+):
+    verification_url = f"{settings.FRONTEND_URL}/verify-email" f"?token={raw_token}"
+
+    message = MessageSchema(
+        subject="Verify your email address",
+        recipients=[recipient],
+        body=f"""
+        <html>
+            <body>
+                <h2>Verify your email</h2>
+
+                <p>Thanks for registering!</p>
+
+                <p>Click below to verify your email address.</p>
+
+                <a href="{verification_url}">
+                    Verify Email
+                </a>
+
+                <p>This link expires in 24 hours.</p>
+            </body>
+        </html>
+        """,
+        subtype=MessageType.html,
+    )
+
+    mailer = FastMail(settings.mail_config)
+
+    await mailer.send_message(message)
+
 
 async def send_password_reset_email(
     recipient: str,
     reset_token: str,
 ):
-    reset_url = (
-        f"{settings.FRONTEND_URL}/reset-password"
-        f"?token={reset_token}"
-    )
+    reset_url = f"{settings.FRONTEND_URL}/reset-password" f"?token={reset_token}"
 
-    message=MessageSchema(
+    message = MessageSchema(
         subject="Reset your password",
         recipients=[recipient],
-         body=f"""
+        body=f"""
         <html>
             <body>
                 <h2>Password Reset</h2>
@@ -37,40 +68,40 @@ async def send_password_reset_email(
         subtype=MessageType.html,
     )
 
-    mailer=FastMail(
-        settings.mail_config
-    )
+    mailer = FastMail(settings.mail_config)
 
     await mailer.send_message(message)
 
-async def send_verification_email(
+
+
+
+async def send_activation_mail(
     recipient: str,
     raw_token: str,
 ):
-    verification_url = (
-        f"{settings.FRONTEND_URL}/verify-email"
-        f"?token={raw_token}"
+    recovery_url = (
+    f"{settings.FRONTEND_URL}/account/recover"
+    f"?token={raw_token}"
     )
-
     message = MessageSchema(
-        subject="Verify your email address",
+        subject="Account Recovery",
         recipients=[recipient],
         body=f"""
-        <html>
-            <body>
-                <h2>Verify your email</h2>
+<h2>Account Recovery</h2>
 
-                <p>Thanks for registering!</p>
+<p>You requested to recover your account.</p>
 
-                <p>Click below to verify your email address.</p>
+<p>
+    Click the button below to restore your account.
+</p>
 
-                <a href="{verification_url}">
-                    Verify Email
-                </a>
+<a href="{ recovery_url }">
+    Recover My Account
+</a>
 
-                <p>This link expires in 24 hours.</p>
-            </body>
-        </html>
+<p>This link expires in 15 minutes.</p>
+
+<p>If you didn't request this, ignore this email.</p>
         """,
         subtype=MessageType.html,
     )

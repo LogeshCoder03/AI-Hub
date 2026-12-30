@@ -16,6 +16,12 @@ class User(Base):
         DateTime,
         nullable=True
     )
+    is_deleted = Column(Boolean, default=False, nullable=False)
+    scheduled_deletion_at=Column(
+        DateTime,
+        nullable=True
+    )
+    deleted_at = Column(DateTime, nullable=True)
 
 class PasswordResetToken(Base):
     __tablename__ = "password_reset_tokens"
@@ -49,3 +55,23 @@ class EmailVerificationToken(Base):
     used_at = Column(DateTime, nullable=True)
 
     created_at = Column(DateTime, nullable=False)
+
+class AccountRecoveryToken(Base):
+    __tablename__ = "account_recovery_tokens"
+
+    id = Column(String(64), primary_key=True)
+
+    user_id = Column(
+        Integer,
+        nullable=False
+    )
+
+    token_hash = Column(String(64), nullable=False, unique=True)
+
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+
+    used_at = Column(DateTime(timezone=True), nullable=True)
+
+    created_at = Column(
+        DateTime,
+    )

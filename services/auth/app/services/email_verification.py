@@ -36,7 +36,6 @@ def create_verification_token(
 def verify_user_email(db: Session, raw_token: str):
 
     now = datetime.now(timezone.utc).replace(tzinfo=None)
-
     token_hash = hash_reset_token(raw_token)
 
     try:
@@ -50,11 +49,10 @@ def verify_user_email(db: Session, raw_token: str):
             .with_for_update()
             .first()
         )
-
         if not record:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Invalid or expired verification link",
+                detail="The verification link is invalid. Please request a new verification email.",
             )
 
         user = (
@@ -63,8 +61,8 @@ def verify_user_email(db: Session, raw_token: str):
 
         if not user:
             raise HTTPException(
-                status_code=400,
-                detail="Invalid verification link",
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="We couldn't find an account associated with the provided information.",
             )
 
         record.used_at = now
@@ -81,7 +79,7 @@ def verify_user_email(db: Session, raw_token: str):
 
         db.commit()
 
-    except Exception:
+    except Exception as e:
         db.rollback()
         raise
 
@@ -90,8 +88,6 @@ def issue_verification_token(db: Session, user_id: str):
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     try:
         user = db.query(User).filter(User.id == user_id).with_for_update().first()
-        if not user or user.is_verified:
-            return None
 
         db.query(EmailVerificationToken).filter(
             EmailVerificationToken.user_id == user.id,
