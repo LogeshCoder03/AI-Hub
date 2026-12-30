@@ -6,7 +6,7 @@ from schemas.auth import DeleteAccountRequest
 from models.user import User
 from database.db import get_db
 from utils.cookies import clear_auth_cookies
-from services.account_deletion import delete_account
+from services.account_deletion import delete_account,recovery_confirm,recovery_request
 from services.account_activations import (
     activation_confirm,
     activation_request,
@@ -14,7 +14,7 @@ from services.account_activations import (
 )
 from utils.cookies import clear_auth_cookies
 from schemas.auth import AccountReActivationRequest, VerifyActivationRequest
-from services.email_service import send_activation_mail
+from services.email_service import send_activation_mail,send_recovery_mail
 
 router = APIRouter(prefix="/account", tags=["Auth"])
 
@@ -37,6 +37,38 @@ def delete_my_account(
     return {
         "message": "Your account has been scheduled for deletion. You can recover your account within 30 days by logging in. After 30 days, your account will be permanently deleted.",
     }
+
+@router.post("/recovery/request")
+def activate_account_request(
+    user: AccountReActivationRequest, 
+    response: Response, 
+    background_tasks:BackgroundTasks,
+    db: Session = Depends(get_db)
+):
+    email,raw_token=recovery_request(db, user.email)
+    print(email,raw_token)
+    background_tasks.add_task(
+        send_recovery_mail,
+        recipient=email,
+        raw_token=raw_token
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return {
+        "message": "An account recovery link has been sent to your registered email address. Please check your inbox.",
+    }
+
+
+@router.post("/recovery/confirm")
+def activate_account_confirm(
+    raw_token: VerifyActivationRequest, 
+    db: Session = Depends(get_db)
+):
+    recovery_confirm(db, raw_token.token)
+
+    return JSONResponse(
+        content="Your account has been successfully recovered. You can now log in and continue using your account.",
+        status_code=status.HTTP_200_OK,
+    )
 
 
 @router.post("/deactivate")

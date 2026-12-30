@@ -6,10 +6,8 @@ from models.session import AuthSession
 import uuid
 import secrets
 from utils.reset_token import hash_reset_token
-from models.user import AccountRecoveryToken
+from models.user import AccountActivationToken
 from datetime import datetime, timezone, timedelta
-from core.config import settings
-from services.email_service import send_activation_mail
 
 
 def deactivate_account(db: Session, user_id: int):
@@ -45,6 +43,22 @@ def activation_request(db: Session, email: str):
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         user = db.query(User).filter(User.email == email).first()
 
+        existing_record = (
+            db.query(AccountActivationToken)
+            .filter(
+                AccountActivationToken.user_id == user.id,
+                AccountActivationToken.used_at.is_(None),
+                AccountActivationToken.expires_at > now,
+            )
+            .with_for_update()
+            .first()
+        )
+
+        if existing_record:
+            raise HTTPException(
+                detail="You already have an active activation link. Please use the existing link or wait 24 hours before requesting a new one.",
+                status_code=status.HTTP_409_CONFLICT,
+            )
         if not user:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -63,15 +77,9 @@ def activation_request(db: Session, email: str):
                 detail="Your account has been scheduled for deletion. Please request account recovery to restore your account within 30 days",
             )
 
-        # if user.scheduled_deletion_at <= now:
-        #     raise HTTPException(
-        #         status_code=status.HTTP_410_GONE,
-        #         detail="This account has been permanently deleted and can no longer be recovered.",
-        #     )
-
         raw_token = secrets.token_urlsafe(32)
 
-        record = AccountRecoveryToken(
+        record = AccountActivationToken(
             id=str(uuid.uuid4()),
             user_id=user.id,
             token_hash=hash_reset_token(raw_token),
@@ -82,7 +90,7 @@ def activation_request(db: Session, email: str):
         db.add(record)
         db.commit()
 
-        return user.email,raw_token
+        return user.email, raw_token
     except:
         db.rollback()
         raise
@@ -94,11 +102,11 @@ def activation_confirm(db: Session, raw_token: str):
     token_hash = hash_reset_token(raw_token)
     try:
         record = (
-            db.query(AccountRecoveryToken)
+            db.query(AccountActivationToken)
             .filter(
-                AccountRecoveryToken.token_hash == token_hash,
-                AccountRecoveryToken.used_at.is_(None),
-                AccountRecoveryToken.expires_at > now,
+                AccountActivationToken.token_hash == token_hash,
+                AccountActivationToken.used_at.is_(None),
+                AccountActivationToken.expires_at > now,
             )
             .with_for_update()
             .first()
@@ -121,9 +129,9 @@ def activation_confirm(db: Session, raw_token: str):
         record.used_at = now
         user.is_active = True
 
-        db.query(AccountRecoveryToken).filter(
-            AccountRecoveryToken.user_id == user.id,
-            AccountRecoveryToken.used_at.is_(None),
+        db.query(AccountActivationToken).filter(
+            AccountActivationToken.user_id == user.id,
+            AccountActivationToken.used_at.is_(None),
         ).update(
             {"used_at": now},
             synchronize_session=False,

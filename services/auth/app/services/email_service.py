@@ -3,6 +3,7 @@ from pydantic import EmailStr
 
 from core.config import settings
 
+
 async def send_verification_email(
     recipient: str,
     raw_token: str,
@@ -73,19 +74,59 @@ async def send_password_reset_email(
     await mailer.send_message(message)
 
 
-
-
 async def send_activation_mail(
     recipient: str,
     raw_token: str,
 ):
-    recovery_url = (
-    f"{settings.FRONTEND_URL}/account/recover"
-    f"?token={raw_token}"
-    )
+    activation_url = f"{settings.FRONTEND_URL}/account/recover" f"?token={raw_token}"
     message = MessageSchema(
-        subject="Account Recovery",
+        subject="Account Activation",
         recipients=[recipient],
+        body=f"""
+<body>
+
+    <h2>Account Activation</h2>
+
+    <p>Hello,</p>
+
+    <p>
+        Your account is currently deactivated.
+        We received a request to reactivate your account.
+    </p>
+
+    <p>Click the link below to activate your account:</p>
+
+    <a href="{activation_url}">Activate My Account</a>
+
+    <p>
+        This activation link is valid for 24 hours
+        and can only be used once.
+    </p>
+
+    <p>
+        If you did not request this action, you can safely ignore this email.
+    </p>
+
+    <p>Thank you,<br>Support Team</p>
+
+</body>
+        """,
+        subtype=MessageType.html,
+    )
+
+    mailer = FastMail(settings.mail_config)
+
+    await mailer.send_message(message)
+
+
+async def send_recovery_mail(
+    recipient: str,
+    raw_token: str,
+):
+    recovery_url = f"{settings.FRONTEND_DOMAIN}" f"?token={raw_token}"
+    message = MessageSchema(
+        recipients=[recipient],
+        subject="Account Recovery",
         body=f"""
 <h2>Account Recovery</h2>
 
@@ -99,13 +140,11 @@ async def send_activation_mail(
     Recover My Account
 </a>
 
-<p>This link expires in 15 minutes.</p>
+<p>This link expires in 24 hours.</p>
 
 <p>If you didn't request this, ignore this email.</p>
         """,
         subtype=MessageType.html,
     )
-
     mailer = FastMail(settings.mail_config)
-
     await mailer.send_message(message)

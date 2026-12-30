@@ -13,9 +13,7 @@ from database.db import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from models.user import User
-from utils.cookies import (clear_auth_cookies, 
-                           set_auth_cookie,
-                           set_csrf_cookie)
+from utils.cookies import clear_auth_cookies, set_auth_cookie, set_csrf_cookie
 from passlib.hash import pbkdf2_sha256
 from dependencies import verify_csrf, get_current_user
 from core.config import settings
@@ -69,7 +67,6 @@ def register_user(
         user_id=str(user.id),
     )
 
-
     background_tasks.add_task(
         send_verification_email,
         user.email,
@@ -77,7 +74,7 @@ def register_user(
     )
     return JSONResponse(
         content="Your account has been successfully registered! Please check your email and verify your account to get started.",
-        status_code=status.HTTP_201_CREATED
+        status_code=status.HTTP_201_CREATED,
     )
 
 
@@ -125,16 +122,14 @@ def login(
         )
 
     reset_failed_logins(db, user)
-    
+
     ip_address = request.client.host if request.client else None
     user_agent = request.headers.get("user-agent")
     access_token, refresh_token = create_login_session(
         db, str(user.id), ip_address, user_agent
     )
     set_auth_cookie(response, access_token, refresh_token)
-    return {
-        "message":"Successfull"
-    }
+    return {"message": "You have successfully logged in. Welcome back!"}
 
 
 @router.post(
@@ -163,6 +158,9 @@ def refresh_token(
         refresh_token=new_refresh_token,
     )
     response.headers["Cache-Control"] = "no-store"
+    return {
+        "message": "Your authentication has been successfully refreshed. You can continue using your account."
+    }   
 
 
 @router.post(
@@ -186,6 +184,7 @@ def logout(
     clear_auth_cookies(response)
 
     response.headers["Cache-Control"] = "no-store"
+    return {"message": "You have successfully logged out."}
 
 
 @router.post(
@@ -206,18 +205,11 @@ def logout_all(
 
     response.headers["Cache-Control"] = "no-store"
 
-    return {"message": "Logged out from all devices successfully"}
+    return {"message": "You have been successfully logged out from all devices."}
+
 
 @router.get("/csrf")
-def set_csrf_token(
-    response:Response,
-    current_user:User=Depends(get_current_user)
-):
-    csrf_token=generate_csrf_token()
-    set_csrf_cookie(
-        response=response,
-        csrf_token=csrf_token
-    )
-    return {
-        "csrf token setted"
-    }
+def set_csrf_token(response: Response, current_user: User = Depends(get_current_user)):
+    csrf_token = generate_csrf_token()
+    set_csrf_cookie(response=response, csrf_token=csrf_token)
+    return {"message": "Security token has been successfully set."}
