@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     UPLOAD_DIRNAME:str=""
     LLM_MODEL:str
     BASE_DIR:Path=Path(__file__).resolve().parent.parent.parent
+    ACCESS_TOKEN_COOKIE:str
+    JWT_SECREAT_KEY:str
+    JWT_ALGORITHM:str
+    JWT_ISSUER:str
+    JWT_AUDIENCE:str
 
     @property
     def UPLOAD_DIR(self)->Path:

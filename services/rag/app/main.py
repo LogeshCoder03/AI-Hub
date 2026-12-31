@@ -8,12 +8,14 @@ from ai.processors.embeddings import EmbeddingManager
 from ai.processors.vector_store import VectorStore
 from ai.generators.reranker import load_reranker
 from core.config import settings
+from ai.pipelines.injection_pipeline import InjectionPipeline
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
     app.state.embedding_manager=EmbeddingManager(model_name=settings.EMBEDDING_MODEL)
     app.state.vector_store=VectorStore(persistent_dir=settings.PERSISTENT_DIRECTORY)
     app.state.reranker=load_reranker(model_name=settings.RERANKER_MODEL)
+    app.state.injection_pipeline=InjectionPipeline()
     yield
 
 
