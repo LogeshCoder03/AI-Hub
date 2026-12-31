@@ -1,0 +1,24 @@
+[project]
+name = "structured-output"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "LogeshCoder03", email = "mlogeshwaran1023@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "dspy>=3.5.1",
+    "fastapi[standard]>=0.170.8",
+    "instructor>=1.18.0",
+]
+
+[project.scripts]
+structured-output = "structured_output:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+package = false
