@@ -91,7 +91,7 @@ function NotificationMenu() {
             initial={{ opacity: 0, y: 8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
-            className="absolute right-0 top-full z-50 mt-3 w-85 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#171827]"
+            className="absolute -right-20 top-full z-50 mt-3 w-85 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#171827]"
           >
             <div className="flex items-center justify-between border-b border-gray-100 p-4 dark:border-white/10">
               <div>

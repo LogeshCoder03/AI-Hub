@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   MessageSquareText,
   RefreshCw,
@@ -17,6 +17,8 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { Link } from "react-router";
+import { useMobile } from "../../hooks/useMobile";
+import { useClickOutside } from "../../hooks/useClickOutside";
 
 interface SidebarSubItems {
   label: string;
@@ -84,16 +86,28 @@ const sidebarItems: SidebarMainItems[] = [
   },
 ];
 
-const AppSidebar = ({ collapsed }: { collapsed: boolean }) => {
+const AppSidebar = ({ collapsed,onChangeCollapse }: { collapsed: boolean,onChangeCollapse: (newState:boolean) => void; }) => {
   const [subMenuOpened, setSubMenuOpened] = useState<number[]>([]);
-
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const isMobile = useMobile();
+  
+  useClickOutside({
+    ref: sidebarRef,
+    handler: () => {
+      onChangeCollapse(true);
+    },
+    enabled:isMobile
+  })
+  
   return (
     <motion.aside
       initial={false}
+      ref={sidebarRef}
       animate={{
-        width: !collapsed ? 280 : 60,
-      }}
-      className="backdrop-blur-2xl  border-r-sidebar-border/50 border-r shadow-2xl  overflow-hidden flex flex-col gap-4 py-4 px-1"
+        width: !collapsed ? 280 : isMobile ? 0 : 60,
+        padding:isMobile&&collapsed?0:1
+    }}
+      className={`backdrop-blur-2xl  border-r-sidebar-border/50 border-r shadow-2xl   overflow-hidden flex flex-col gap-4 py-4 px-1 ${isMobile&&"fixed  bg-sidebar z-2 h-full"} `}
     >
       <div className="px-3 flex gap-4 items-center my-4">
         <Computer className="shrink-0" />

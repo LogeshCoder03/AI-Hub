@@ -11,7 +11,7 @@ const MainLayout = ({
   return (
     <div className="w-full">
       <Header toggleSidebar={toggleSidebar} collapsed={collapsed} />
-      <main>
+      <main className="px-4">
         <Outlet />
       </main>
     </div>
