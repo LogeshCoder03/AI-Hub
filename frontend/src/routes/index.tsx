@@ -4,8 +4,10 @@ import {
   Navigate,
 } from "react-router";
 import LoginPage from "../features/auth/pages/LoginPage";
-import DashboardLayout from "../layouts/DashboardLayout";
+import AppLayout from "../layouts/AppLayout";
 import DashboardPage from "../pages/DashboardPage";
+import DocumentRagPage from "@/pages/DocumentRagPage";
+import ConversationalRag from "@/pages/ConversationalRag";
 
 export const router = createBrowserRouter([
   {
@@ -18,15 +20,24 @@ export const router = createBrowserRouter([
   },
   {
     path: "/",
-    element: <DashboardLayout />,
+    element: <AppLayout />,
     children: [
       {
         path: "dashboard",
         element: <DashboardPage />,
       },
       {
-        path: "projects/:projectId",
-        element: <div>AI Project</div>,
+        path: "/rag",
+        children:[
+            {
+                path:"rag-qa",
+                element:<DocumentRagPage/>
+            },
+            {
+                path:"conversational-rag",
+                element:<ConversationalRag/>
+            },
+        ]
       },
     ],
   },

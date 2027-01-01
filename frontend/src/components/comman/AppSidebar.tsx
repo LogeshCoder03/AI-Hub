@@ -15,8 +15,9 @@ import {
   Bot,
   Sparkles,
   SlidersHorizontal,
+  FilesIcon,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useMobile } from "../../hooks/useMobile";
 import { useClickOutside } from "../../hooks/useClickOutside";
 
@@ -29,7 +30,7 @@ interface SidebarSubItems {
 interface SidebarMainItems {
   id: number;
   icon: typeof RefreshCw;
-
+  prefix: "agentic" | "rag" | "genai" | "fine-tuning" | "guardrails";
   label: "Agentic" | "Rag" | "GenAI" | "Fine Tuning" | "Guardrails";
   items: SidebarSubItems[];
 }
@@ -39,8 +40,14 @@ const sidebarItems: SidebarMainItems[] = [
     id: 1,
     label: "Rag",
     icon: Database,
+    prefix: "rag",
     items: [
-      { label: "Conversational RAG", path: "/rag-qa", icon: MessageSquareText },
+      { label: "Document RAG", path: "/rag-qa", icon: FilesIcon },
+      {
+        label: "Conversational RAG",
+        path: "/conversational-rag",
+        icon: MessageSquareText,
+      },
       { label: "Self-Correcting RAG", path: "/agentic-rag", icon: RefreshCw },
     ],
   },
@@ -48,6 +55,7 @@ const sidebarItems: SidebarMainItems[] = [
     id: 2,
     label: "Agentic",
     icon: Bot,
+    prefix: "agentic",
     items: [
       { label: "Coding Agent", path: "/coding-agent", icon: Terminal },
       { label: "Multi-Agent Crew", path: "/multi-agent-crew", icon: Users },
@@ -57,6 +65,7 @@ const sidebarItems: SidebarMainItems[] = [
     id: 3,
     label: "GenAI",
     icon: Sparkles,
+    prefix: "genai",
     items: [
       {
         label: "Multimodal Pipeline",
@@ -70,12 +79,14 @@ const sidebarItems: SidebarMainItems[] = [
     id: 4,
     label: "Fine Tuning",
     icon: SlidersHorizontal,
+    prefix: "fine-tuning",
     items: [{ label: "LLM Fine-Tuning", path: "/llm-finetuning", icon: Cpu }],
   },
   {
     id: 5,
     label: "Guardrails",
     icon: ShieldCheck,
+    prefix: "guardrails",
     items: [
       {
         label: "Eval & Guardrails",
@@ -86,28 +97,40 @@ const sidebarItems: SidebarMainItems[] = [
   },
 ];
 
-const AppSidebar = ({ collapsed,onChangeCollapse }: { collapsed: boolean,onChangeCollapse: (newState:boolean) => void; }) => {
+const AppSidebar = ({
+  collapsed,
+  onChangeCollapse,
+}: {
+  collapsed: boolean;
+  onChangeCollapse: (newState: boolean) => void;
+}) => {
   const [subMenuOpened, setSubMenuOpened] = useState<number[]>([]);
   const sidebarRef = useRef<HTMLDivElement>(null);
   const isMobile = useMobile();
-  
+  useEffect(() => {
+    setSubMenuOpened(
+      Array.from({ length: sidebarItems.length }).map((_, i) => i + 1),
+    );
+  }, []);
   useClickOutside({
     ref: sidebarRef,
     handler: () => {
       onChangeCollapse(true);
     },
-    enabled:isMobile
-  })
-  
+    enabled: isMobile,
+  });
+
+  const { pathname } = useLocation();
+
   return (
     <motion.aside
       initial={false}
       ref={sidebarRef}
       animate={{
         width: !collapsed ? 280 : isMobile ? 0 : 60,
-        padding:isMobile&&collapsed?0:1
-    }}
-      className={`backdrop-blur-2xl  border-r-sidebar-border/50 border-r shadow-2xl   overflow-hidden flex flex-col gap-4 py-4 px-1 ${isMobile&&"fixed  bg-sidebar z-2 h-full"} `}
+        padding: isMobile && collapsed ? 0 : 1,
+      }}
+      className={`backdrop-blur-2xl  border-r-sidebar-border/50 border-r shadow-2xl   overflow-hidden flex flex-col gap-4 py-4 px-1 ${isMobile && "fixed  bg-sidebar z-2 h-full"} `}
     >
       <div className="px-3 flex gap-4 items-center my-4">
         <Computer className="shrink-0" />
@@ -135,7 +158,7 @@ const AppSidebar = ({ collapsed,onChangeCollapse }: { collapsed: boolean,onChang
           {sidebarItems.map((item) => (
             <motion.div className="flex flex-col gap-3" key={item.id}>
               <span
-                className={`                   w-full h-8
+                className={`w-full h-8
                   flex items-center
                   rounded-md
                   transition-colors duration-200
@@ -186,9 +209,14 @@ const AppSidebar = ({ collapsed,onChangeCollapse }: { collapsed: boolean,onChang
                     {item.items.map((subItem, i) => (
                       <Link
                         key={i}
-                        className="inline-flex gap-2 items-center text-sidebar-accent-foreground text-sm py-3  hover:bg-sidebar-accent px-3 rounded-md"
-                        to={subItem.path}
+                        className={`inline-flex relative gap-2 items-center text-sidebar-accent-foreground text-sm py-3  hover:bg-sidebar-accent px-3 rounded-md`}
+                        to={`/${item.prefix}/${subItem.path}`}
                       >
+                        {pathname === `/${item.prefix}${subItem.path}` && (
+                          <motion.div 
+                          layoutId="tab" 
+                          className="absolute inset-0 bg-sidebar-accent rounded-md -z-1"/>
+                        )}
                         <subItem.icon size={16} />{" "}
                         <AnimatePresence initial={false}>
                           {!collapsed && (

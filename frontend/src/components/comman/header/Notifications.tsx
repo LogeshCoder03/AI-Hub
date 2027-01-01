@@ -1,7 +1,7 @@
-
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Bell, Check, CheckCheck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 interface Notification {
   id: number;
@@ -42,23 +42,26 @@ const initialNotifications: Notification[] = [
 function NotificationMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [notifications, setNotifications] = useState(initialNotifications);
+  const notificationRef = useRef<HTMLDivElement>(null);
+  useClickOutside({
+    ref: notificationRef,
+    handler: () => {
+      setIsOpen(false);
+    },
+  });
 
   const unreadCount = notifications.filter(
-    (notification) => !notification.read
+    (notification) => !notification.read,
   ).length;
 
   const markAsRead = (id: number) => {
     setNotifications((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, read: true } : item
-      )
+      prev.map((item) => (item.id === id ? { ...item, read: true } : item)),
     );
   };
 
   const markAllAsRead = () => {
-    setNotifications((prev) =>
-      prev.map((item) => ({ ...item, read: true }))
-    );
+    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
   };
 
   const typeStyles = {
@@ -68,7 +71,7 @@ function NotificationMenu() {
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={notificationRef}>
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
@@ -117,9 +120,7 @@ function NotificationMenu() {
                   <div
                     key={item.id}
                     className={`flex gap-3 border-b border-gray-100 p-4 transition dark:border-white/5 ${
-                      !item.read
-                        ? "bg-indigo-50/50 dark:bg-indigo-500/5"
-                        : ""
+                      !item.read ? "bg-indigo-50/50 dark:bg-indigo-500/5" : ""
                     }`}
                   >
                     <div
@@ -128,9 +129,7 @@ function NotificationMenu() {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-sm font-semibold">
-                          {item.title}
-                        </p>
+                        <p className="text-sm font-semibold">{item.title}</p>
 
                         {!item.read && (
                           <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500" />

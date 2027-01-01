@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, X, Command } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useNavigate } from "react-router";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 const searchItems = [
   { title: "Dashboard", path: "/dashboard", category: "Pages" },
@@ -20,6 +21,10 @@ function GlobalSearch() {
   const filteredItems = searchItems.filter((item) =>
     item.title.toLowerCase().includes(query.toLowerCase())
   );
+
+  useClickOutside({ref:searchRef,handler:()=>{
+    setIsOpen(false)
+  }})
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

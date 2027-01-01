@@ -1,9 +1,11 @@
 import AppSidebar from "../components/comman/AppSidebar";
 import { useState } from "react";
 import MainLayout from "./MainLayout";
+import { useMobile } from "@/hooks/useMobile";
 
-function DashboardLayout() {
-  const [collapsed, setCollapsed] = useState<boolean>(true);
+function AppLayout() {
+    const isMobile=useMobile()
+  const [collapsed, setCollapsed] = useState<boolean>(isMobile?true:false);
   const toggleSidebar=()=>{
     setCollapsed(prev=>!prev)
   }
@@ -24,4 +26,4 @@ function DashboardLayout() {
   );
 }
 
-export default DashboardLayout;
+export default AppLayout;

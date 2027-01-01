@@ -1,7 +1,16 @@
-import { ChevronDown, CreditCard, LogOut, Settings, ShieldCheck, SlidersHorizontal, UserRound } from "lucide-react";
-import { useState } from "react";
+import {
+  ChevronDown,
+  CreditCard,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  UserRound,
+} from "lucide-react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link } from "react-router";
+import { useClickOutside } from "@/hooks/useClickOutside";
 
 interface MenuLinkProps {
   to: string;
@@ -26,8 +35,15 @@ function MenuLink({ to, icon, label, onClick }: MenuLinkProps) {
 
 const ProfileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+  useClickOutside({
+    ref: profileRef,
+    handler: () => {
+      setIsOpen(false);
+    },
+  });
   return (
-    <div className="relative">
+    <div className="relative" ref={profileRef}>
       <button
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
@@ -83,7 +99,7 @@ const ProfileMenu = () => {
                 </div>
               </div>
             </div>
-             <div className="space-y-1 p-2">
+            <div className="space-y-1 p-2">
               <MenuLink
                 to="/profile"
                 icon={<UserRound size={17} />}
